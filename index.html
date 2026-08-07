@@ -18,6 +18,7 @@
       align-items: center;
       min-height: 100vh;
       color: white;
+      padding: 20px 0;
     }
     .container {
       text-align: center;
@@ -71,18 +72,31 @@
       font-weight: bold;
       border-radius: 50px;
       cursor: pointer;
-      margin-top: 20px;
+      margin-top: 15px;
       width: 100%;
       box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
       transition: background 0.2s, transform 0.1s;
     }
-    button.spin-btn:hover {
-      background: #e64a19;
+    button.withdraw-btn {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      margin-top: 10px;
+      width: 100%;
+      box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+      transition: background 0.2s;
     }
-    button.spin-btn:disabled {
-      background: #888888;
+    button.spin-btn:hover { background: #e64a19; }
+    button.withdraw-btn:hover { background: #388E3C; }
+    button:disabled {
+      background: #888888 !important;
       cursor: not-allowed;
-      box-shadow: none;
+      box-shadow: none !important;
     }
     #result {
       margin-top: 15px;
@@ -148,6 +162,18 @@
       color: #222222;
       border: 1px dashed #cccccc;
     }
+    .input-box {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+    .input-box:focus {
+      border-color: #4CAF50;
+    }
     .action-btn {
       background: #4CAF50;
       margin: 5px;
@@ -177,6 +203,7 @@
   </div>
 
   <button class="spin-btn" id="spinBtn" onclick="checkDonation()">SPIN KARO</button>
+  <button class="withdraw-btn" id="withdrawBtn" onclick="openWithdrawModal()">WITHDRAW COINS</button>
   <p id="result"></p>
 </div>
 
@@ -188,7 +215,6 @@
     <p style="font-size: 12px; color: #888;">Scan kare ya UPI ID se payment kare</p>
     
     <div class="qr-container">
-      <!-- Direct Scannable UPI QR Code Image -->
       <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=8829017058-1@naviaxis%26pn=AKSHAT%20KAST" alt="UPI QR Code" />
     </div>
 
@@ -197,6 +223,22 @@
     <div>
       <button class="action-btn" onclick="copyUPI()">Copy UPI</button>
       <button class="action-btn close" onclick="closePopupAndEnableSpin()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Withdraw Modal -->
+<div class="popup" id="withdrawPopup">
+  <div class="popup-content">
+    <h2>💸 Withdraw Coins</h2>
+    <p style="margin-top: 5px;">Apni UPI ID enter karein</p>
+    
+    <input type="text" id="userUpi" class="input-box" placeholder="example@upi / Phone Pe / Paytm" />
+    <input type="number" id="withdrawAmount" class="input-box" placeholder="Kitne Coins withdraw karne hain?" />
+
+    <div>
+      <button class="action-btn" onclick="processWithdrawal()">Submit</button>
+      <button class="action-btn close" onclick="closeWithdrawModal()">Cancel</button>
     </div>
   </div>
 </div>
@@ -226,7 +268,6 @@
       ctx.lineTo(radius, radius);
       ctx.fill();
 
-      // Text setup
       ctx.save();
       ctx.translate(radius, radius);
       ctx.rotate(angle + arcSize / 2);
@@ -271,10 +312,9 @@
     const selectedIndex = Math.floor(Math.random() * numSegments);
     const degreesPerSegment = 360 / numSegments;
     
-    // Calculate rotation to line up segment center with top pointer (270 degrees)
     const targetSegmentAngle = selectedIndex * degreesPerSegment + (degreesPerSegment / 2);
     const landingAngle = 270 - targetSegmentAngle;
-    const extraRounds = 360 * 5; // 5 full rotations
+    const extraRounds = 360 * 5;
     
     currentRotation += extraRounds + (landingAngle - (currentRotation % 360));
     
@@ -287,6 +327,43 @@
       document.getElementById('result').innerText = `Aapne jeeta: ${reward} Coins! 🎉`;
       spinBtn.disabled = false;
     }, 4000);
+  }
+
+  /* Withdraw Logic */
+  function openWithdrawModal() {
+    document.getElementById('withdrawPopup').style.display = 'flex';
+  }
+
+  function closeWithdrawModal() {
+    document.getElementById('withdrawPopup').style.display = 'none';
+  }
+
+  function processWithdrawal() {
+    const upiId = document.getElementById('userUpi').value.trim();
+    const amount = parseInt(document.getElementById('withdrawAmount').value);
+
+    if (!upiId) {
+      alert("Kripya apni valid UPI ID darj karein.");
+      return;
+    }
+
+    if (isNaN(amount) || amount <= 0) {
+      alert("Sahi coins enter karein.");
+      return;
+    }
+
+    if (amount > currentCoins) {
+      alert("Aapke paas itne coins nahi hain!");
+      return;
+    }
+
+    currentCoins -= amount;
+    document.getElementById('coinCount').innerText = currentCoins;
+    alert(`Withdrawal Request Successful!\n\nCoins: ${amount}\nUPI ID: ${upiId}\n\nPayment 24 ghante ke andar bhej di jayegi.`);
+    
+    document.getElementById('userUpi').value = "";
+    document.getElementById('withdrawAmount').value = "";
+    closeWithdrawModal();
   }
 </script>
 
