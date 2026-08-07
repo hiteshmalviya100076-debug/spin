@@ -3,110 +3,175 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Spin & Win Coins</title>
+  <title>Spin & Win Rewards</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #f59e0b;
+      --accent-glow: rgba(245, 158, 11, 0.35);
+      --bg-gradient: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f172a 100%);
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --border-color: rgba(255, 255, 255, 0.1);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
     }
+
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: var(--bg-gradient);
+      min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      color: white;
-      padding: 20px 0;
+      color: var(--text-main);
+      padding: 24px 16px;
     }
+
     .container {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 32px 24px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       text-align: center;
-      background: rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(8px);
-      padding: 30px;
-      border-radius: 20px;
-      max-width: 400px;
-      width: 90%;
-      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
     }
-    .coins {
-      font-size: 24px;
-      font-weight: bold;
-      color: #ffeb3b;
-      margin-bottom: 10px;
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 8px 16px;
+      border-radius: 99px;
+      color: #fbbf24;
+      font-weight: 700;
+      font-size: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 12px var(--accent-glow);
     }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .notice {
+      font-size: 13px;
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
     .wheel-wrapper {
       position: relative;
       width: 280px;
       height: 280px;
-      margin: 20px auto;
+      margin: 28px auto;
     }
+
     #pointer {
       position: absolute;
-      top: -10px;
+      top: -12px;
       left: 50%;
       transform: translateX(-50%);
       width: 0;
       height: 0;
-      border-left: 15px solid transparent;
-      border-right: 15px solid transparent;
-      border-top: 25px solid #ffeb3b;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 24px solid #f59e0b;
       z-index: 10;
-      filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.5));
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
     }
+
     canvas#wheelCanvas {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      border: 6px solid #ffffff;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      border: 6px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
       transition: transform 4s cubic-bezier(0.15, 0.9, 0.15, 1);
     }
-    button.spin-btn {
-      background: #ff5722;
-      color: white;
-      border: none;
-      padding: 15px 40px;
-      font-size: 18px;
-      font-weight: bold;
-      border-radius: 50px;
-      cursor: pointer;
-      margin-top: 15px;
-      width: 100%;
-      box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
-      transition: background 0.2s, transform 0.1s;
-    }
-    button.withdraw-btn {
-      background: #4CAF50;
-      color: white;
-      border: none;
-      padding: 12px 30px;
-      font-size: 16px;
-      font-weight: bold;
-      border-radius: 50px;
-      cursor: pointer;
-      margin-top: 10px;
-      width: 100%;
-      box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
-      transition: background 0.2s;
-    }
-    button.spin-btn:hover { background: #e64a19; }
-    button.withdraw-btn:hover { background: #388E3C; }
-    button:disabled {
-      background: #888888 !important;
-      cursor: not-allowed;
-      box-shadow: none !important;
-    }
-    #result {
-      margin-top: 15px;
-      font-size: 18px;
-      font-weight: bold;
-      min-height: 24px;
-      color: #ffeb3b;
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
     }
 
-    /* Modal Styling */
+    button {
+      font-family: inherit;
+      font-weight: 700;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button.spin-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      padding: 16px;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 8px 20px var(--accent-glow);
+    }
+
+    button.spin-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px var(--accent-glow);
+    }
+
+    button.withdraw-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 14px;
+      font-size: 15px;
+    }
+
+    button.withdraw-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    #result {
+      margin-top: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      min-height: 22px;
+      color: #38bdf8;
+    }
+
+    /* Modern Modals */
     .popup {
       display: none;
       position: fixed;
@@ -114,122 +179,156 @@
       left: 0;
       width: 100%;
       height: 100%;
-      background: rgba(0, 0, 0, 0.85);
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(8px);
       justify-content: center;
       align-items: center;
       z-index: 100;
-      padding: 15px;
+      padding: 16px;
     }
+
     .popup-content {
-      background: #ffffff;
-      color: #333333;
-      padding: 25px;
-      border-radius: 15px;
-      max-width: 360px;
+      background: #1e293b;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 28px 24px;
+      border-radius: 20px;
+      max-width: 380px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
     }
+
     .popup-content h2 {
-      margin-bottom: 4px;
-      color: #111111;
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 6px;
     }
+
     .popup-content p {
-      font-size: 14px;
-      color: #666666;
-    }
-    .min-amount-badge {
-      background: #ffebee;
-      color: #c62828;
-      font-weight: bold;
-      padding: 6px 12px;
-      border-radius: 20px;
       font-size: 13px;
-      margin: 8px 0;
-      display: inline-block;
-      border: 1px solid #ef9a9a;
+      color: var(--text-muted);
     }
+
+    .min-amount-badge {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      margin: 12px 0;
+      display: inline-block;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
     .qr-container {
-      margin: 10px 0;
+      margin: 12px 0;
       display: flex;
       justify-content: center;
     }
+
     .qr-container img {
-      width: 170px;
-      height: 170px;
-      border: 2px solid #eeeeee;
-      border-radius: 10px;
-      padding: 5px;
+      width: 160px;
+      height: 160px;
+      border-radius: 12px;
+      padding: 8px;
       background: #ffffff;
     }
+
     .upi-box {
-      background: #f4f4f6;
-      padding: 10px;
-      border-radius: 8px;
-      font-weight: bold;
-      margin: 8px 0;
-      font-size: 14px;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      margin: 10px 0;
+      font-size: 13px;
       word-break: break-all;
-      color: #222222;
-      border: 1px dashed #cccccc;
+      color: #38bdf8;
+      border: 1px dashed rgba(255, 255, 255, 0.2);
     }
+
     .input-box {
       width: 100%;
-      padding: 12px;
+      padding: 12px 14px;
       margin: 8px 0;
-      border: 2px solid #ddd;
-      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
       font-size: 14px;
+      color: #ffffff;
       outline: none;
+      transition: border-color 0.2s;
     }
+
     .input-box:focus {
-      border-color: #4CAF50;
+      border-color: var(--primary);
     }
+
     .action-btn {
-      background: #4CAF50;
-      margin: 5px 0;
-      padding: 12px 15px;
-      border-radius: 8px;
+      background: var(--primary);
       color: white;
-      border: none;
-      font-weight: bold;
-      cursor: pointer;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 700;
       width: 100%;
+      margin-top: 6px;
     }
+
+    .action-btn:hover {
+      background: var(--primary-hover);
+    }
+
     .copy-btn {
-      background: #2196F3;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
       margin-bottom: 8px;
     }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
     .action-btn.close {
-      background: #757575;
-      width: 45%;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+
+    .action-btn.close:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
     }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <div class="coins">🪙 Coins: <span id="coinCount">0</span></div>
-  <h1>🎁 Spin & Win</h1>
-  <p style="margin-top: 5px; color: #ffeb3b; font-weight: bold;">⚠️ Minimum ₹500 Donation Required To Play</p>
+  <div class="header-badge">
+    🪙 <span id="coinCount">0</span> Coins
+  </div>
+  <h1>Spin & Win Rewards</h1>
+  <div class="notice">⚠️ Minimum ₹500 Donation Required To Play</div>
   
   <div class="wheel-wrapper">
     <div id="pointer"></div>
     <canvas id="wheelCanvas" width="280" height="280"></canvas>
   </div>
 
-  <button class="spin-btn" id="spinBtn" onclick="checkDonation()">SPIN KARO</button>
-  <button class="withdraw-btn" id="withdrawBtn" onclick="openWithdrawModal()">WITHDRAW COINS</button>
+  <div class="btn-group">
+    <button class="spin-btn" id="spinBtn" onclick="checkDonation()">SPIN NOW</button>
+    <button class="withdraw-btn" id="withdrawBtn" onclick="openWithdrawModal()">Withdraw Coins</button>
+  </div>
   <p id="result"></p>
 </div>
 
 <!-- Mandatory Donation Modal -->
 <div class="popup" id="donationPopup">
   <div class="popup-content">
-    <h2>❤️ Mandatory Donation</h2>
-    <div class="min-amount-badge">Minimum Donation Amount: ₹500</div>
-    <p>AKSHAT KAST</p>
-    <p style="font-size: 11px; color: #888;">Game khelne ke liye kam se kam ₹500 pay karein</p>
+    <h2>Mandatory Donation</h2>
+    <div class="min-amount-badge">Minimum Amount: ₹500</div>
+    <p style="color: #ffffff; font-weight: 600;">AKSHAT KAST</p>
+    <p>Game khelne ke liye kam se kam ₹500 pay karein</p>
     
     <div class="qr-container">
       <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=8829017058-1@naviaxis%26pn=AKSHAT%20KAST%26am=500" alt="UPI QR Code" />
@@ -247,23 +346,22 @@
 <!-- Withdraw Modal -->
 <div class="popup" id="withdrawPopup">
   <div class="popup-content">
-    <h2>💸 Withdraw Coins</h2>
-    <p style="margin-top: 5px;">Apni UPI ID enter karein</p>
+    <h2>Withdraw Coins</h2>
+    <p style="margin-bottom: 12px;">Apni UPI ID enter karein</p>
     
-    <input type="text" id="userUpi" class="input-box" placeholder="example@upi / Phone Pe / Paytm" />
+    <input type="text" id="userUpi" class="input-box" placeholder="example@upi / PhonePe / Paytm" />
     <input type="number" id="withdrawAmount" class="input-box" placeholder="Kitne Coins withdraw karne hain?" />
 
-    <div style="display: flex; justify-content: space-between;">
-      <button class="action-btn" style="width: 45%;" onclick="processWithdrawal()">Submit</button>
-      <button class="action-btn close" onclick="closeWithdrawModal()">Cancel</button>
+    <div style="display: flex; gap: 10px; margin-top: 10px;">
+      <button class="action-btn close" style="width: 50%;" onclick="closeWithdrawModal()">Cancel</button>
+      <button class="action-btn" style="width: 50%;" onclick="processWithdrawal()">Submit</button>
     </div>
   </div>
 </div>
 
 <script>
-  // Added -100 segment
   const segments = [10, 20, 50, 100, -100, 200, 500];
-  const colors = ['#f44336', '#e91e63', '#9c27b0', '#3f51b5', '#212121', '#009688', '#ff9800'];
+  const colors = ['#ef4444', '#ec4899', '#a855f7', '#6366f1', '#334155', '#14b8a6', '#f59e0b'];
   let currentCoins = 0;
   let hasDonated = false;
   let currentRotation = 0;
@@ -291,8 +389,8 @@
       ctx.rotate(angle + arcSize / 2);
       ctx.textAlign = "right";
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 15px sans-serif";
-      ctx.fillText(segments[i] + " 🪙", radius - 20, 5);
+      ctx.font = "700 14px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(segments[i] + " 🪙", radius - 18, 5);
       ctx.restore();
     }
   }
@@ -349,7 +447,6 @@
       const reward = segments[selectedIndex];
       currentCoins += reward;
 
-      // Prevent coins from dropping below 0
       if (currentCoins < 0) currentCoins = 0;
 
       document.getElementById('coinCount').innerText = currentCoins;
@@ -364,7 +461,6 @@
     }, 4000);
   }
 
-  /* Withdraw Logic */
   function openWithdrawModal() {
     document.getElementById('withdrawPopup').style.display = 'flex';
   }
