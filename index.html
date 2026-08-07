@@ -1,42 +1,327 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Spin & Win Coins</title>
-<style>
-  body {font-family: 'Poppins'; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; color: white;}
-  .container {text-align: center; background: rgba(255,255,255,0.1); padding: 30px; border-radius: 20px; max-width: 400px;}
-  .coins {font-size: 24px; font-weight: bold; color: #ffeb3b; margin-bottom: 10px;}
-  #wheel {width: 280px; height: 280px; border-radius: 50%; border: 10px solid #fff; position: relative; margin: 20px auto; transition: transform 5s cubic-bezier(0.17, 0.67, 0.12, 1);}
-  .segment {position: absolute; width: 50%; height: 50%; transform-origin: 100% 100%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px;}
-  #pointer {width: 0; height: 0; border-left: 20px solid transparent; border-right: 20px solid transparent; border-top: 30px solid #ffeb3b; margin: 0 auto -20px;}
-  button {background: #ff5722; color: white; border: none; padding: 15px 40px; font-size: 18px; border-radius: 50px; cursor: pointer; margin-top: 20px; width: 100%;}
-  button:disabled { background: grey; cursor: not-allowed; }
-  .popup {display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); justify-content: center; align-items: center; z-index: 100;}
-  .popup-content {background: white; color: black; padding: 20px; border-radius: 15px; max-width: 340px; text-align: center;}
-  .popup-content img {width: 180px; height: 180px; margin: 10px 0; border-radius: 10px; border: 2px solid #eee;}
-  .upi-id {background: #f0f0f0; padding: 10px; border-radius: 8px; font-weight: bold; margin: 10px 0; font-size: 14px;}
-  .donate-btn {background: #4CAF50; margin: 5px; padding: 10px 15px; border-radius: 8px; color: white; border: none; width: 30%;}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spin & Win Coins</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: white;
+    }
+    .container {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      padding: 30px;
+      border-radius: 20px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    }
+    .coins {
+      font-size: 24px;
+      font-weight: bold;
+      color: #ffeb3b;
+      margin-bottom: 10px;
+    }
+    .wheel-wrapper {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 20px auto;
+    }
+    #pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 25px solid #ffeb3b;
+      z-index: 10;
+      filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.5));
+    }
+    canvas#wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 6px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: transform 4s cubic-bezier(0.15, 0.9, 0.15, 1);
+    }
+    button.spin-btn {
+      background: #ff5722;
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      margin-top: 20px;
+      width: 100%;
+      box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
+      transition: background 0.2s, transform 0.1s;
+    }
+    button.spin-btn:hover {
+      background: #e64a19;
+    }
+    button.spin-btn:disabled {
+      background: #888888;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    #result {
+      margin-top: 15px;
+      font-size: 18px;
+      font-weight: bold;
+      min-height: 24px;
+      color: #ffeb3b;
+    }
+
+    /* Modal Styling */
+    .popup {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.75);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 15px;
+    }
+    .popup-content {
+      background: #ffffff;
+      color: #333333;
+      padding: 25px;
+      border-radius: 15px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .popup-content h2 {
+      margin-bottom: 8px;
+      color: #111111;
+    }
+    .popup-content p {
+      font-size: 14px;
+      color: #666666;
+    }
+    .qr-container {
+      margin: 15px 0;
+      display: flex;
+      justify-content: center;
+    }
+    .qr-container svg {
+      width: 180px;
+      height: 180px;
+      border: 2px solid #eeeeee;
+      border-radius: 10px;
+      padding: 5px;
+      background: #ffffff;
+    }
+    .upi-box {
+      background: #f4f4f6;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: bold;
+      margin: 10px 0;
+      font-size: 14px;
+      word-break: break-all;
+      color: #222222;
+      border: 1px dashed #cccccc;
+    }
+    .action-btn {
+      background: #4CAF50;
+      margin: 5px;
+      padding: 10px 15px;
+      border-radius: 8px;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      width: 45%;
+    }
+    .action-btn.close {
+      background: #757575;
+    }
+  </style>
 </head>
 <body>
 
 <div class="container">
   <div class="coins">🪙 Coins: <span id="coinCount">0</span></div>
   <h1>🎁 Spin & Win</h1>
-  <p>Pehle Donation kare, fir Spin kare!</p>
-  <div id="pointer"></div>
-  <div id="wheel"></div>
-  <button id="spinBtn" onclick="checkDonation()">SPIN KARO</button>
+  <p style="margin-top: 5px;">Pehle Donation kare, fir Spin kare!</p>
+  
+  <div class="wheel-wrapper">
+    <div id="pointer"></div>
+    <canvas id="wheelCanvas" width="280" height="280"></canvas>
+  </div>
+
+  <button class="spin-btn" id="spinBtn" onclick="checkDonation()">SPIN KARO</button>
   <p id="result"></p>
 </div>
 
-<!-- Donation Popup -->
+<!-- Donation Modal -->
 <div class="popup" id="donationPopup">
   <div class="popup-content">
     <h2>❤️ Support Karein</h2>
     <p>Scan kare ya UPI ID se payment kare</p>
     
-    <!-- Tumhara QR Code -->
-    <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxMTEhUTExMWFhUXGBUYGBcYGBcVGBUYFxcYGBUYHSggGBolHRUVITEhJSkrLi4uGB8zODMtNygtLisBCgoKDg0OGxAQGy0lICYtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLf/AABEIAKgBLgMBIgACEQEDEQH/xAAcAAEBAQADAQAAAAAAAAAAAAAEBQIDAAYCBwj/xABEEAACAQMBAgQEBQQGBQQDAAABAhEAAwQSITEFQVEGB3FhcYEykaGx8COx0fAHQlKisuHxM3KCkqLB8CQzNFNkQ5L/xAAZAQEBAQEAAAAAAAAAAAAAAAABAgMABAX/xAApEQEBAAECBAUGBQQCAwAAAAECEQMhEjEEEkFRBWFxBhNxgRQiMrHBQlKxwdHh8CKC0RUzQ4KS/9oADAMBAAIRAxEAPwD5CiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigA
+    <div class="qr-container">
+      <!-- Standardized Inline Vector QR Code -->
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <rect width="100" height="100" fill="#ffffff"/>
+        <!-- Top Left Marker -->
+        <rect x="10" y="10" width="25" height="25" fill="#000000"/>
+        <rect x="14" y="14" width="17" height="17" fill="#ffffff"/>
+        <rect x="18" y="18" width="9" height="9" fill="#000000"/>
+        <!-- Top Right Marker -->
+        <rect x="65" y="10" width="25" height="25" fill="#000000"/>
+        <rect x="69" y="14" width="17" height="17" fill="#ffffff"/>
+        <rect x="73" y="18" width="9" height="9" fill="#000000"/>
+        <!-- Bottom Left Marker -->
+        <rect x="10" y="65" width="25" height="25" fill="#000000"/>
+        <rect x="14" y="69" width="17" height="17" fill="#ffffff"/>
+        <rect x="18" y="73" width="9" height="9" fill="#000000"/>
+        <!-- Data Pattern Blocks -->
+        <rect x="42" y="10" width="6" height="6" fill="#000000"/>
+        <rect x="50" y="18" width="6" height="6" fill="#000000"/>
+        <rect x="42" y="26" width="6" height="6" fill="#000000"/>
+        <rect x="10" y="42" width="6" height="6" fill="#000000"/>
+        <rect x="22" y="42" width="6" height="6" fill="#000000"/>
+        <rect x="34" y="42" width="6" height="12" fill="#000000"/>
+        <rect x="46" y="42" width="12" height="6" fill="#000000"/>
+        <rect x="65" y="42" width="6" height="6" fill="#000000"/>
+        <rect x="77" y="42" width="12" height="6" fill="#000000"/>
+        <rect x="18" y="52" width="6" height="6" fill="#000000"/>
+        <rect x="52" y="52" width="6" height="6" fill="#000000"/>
+        <rect x="65" y="52" width="18" height="6" fill="#000000"/>
+        <rect x="42" y="65" width="6" height="6" fill="#000000"/>
+        <rect x="52" y="65" width="12" height="6" fill="#000000"/>
+        <rect x="77" y="65" width="6" height="12" fill="#000000"/>
+        <rect x="42" y="77" width="12" height="6" fill="#000000"/>
+        <rect x="65" y="77" width="6" height="12" fill="#000000"/>
+        <rect x="52" y="85" width="6" height="5" fill="#000000"/>
+        <rect x="77" y="85" width="8" height="5" fill="#000000"/>
+      </svg>
+    </div>
+
+    <div class="upi-box" id="upiText">yourname@upi</div>
+
+    <div>
+      <button class="action-btn" onclick="copyUPI()">Copy UPI</button>
+      <button class="action-btn close" onclick="closePopupAndEnableSpin()">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const segments = [10, 20, 50, 100, 200, 500];
+  const colors = ['#f44336', '#e91e63', '#9c27b0', '#3f51b5', '#009688', '#ff9800'];
+  let currentCoins = 0;
+  let hasDonated = false;
+  let currentRotation = 0;
+
+  const canvas = document.getElementById('wheelCanvas');
+  const ctx = canvas.getContext('2d');
+  const numSegments = segments.length;
+  const arcSize = (2 * Math.PI) / numSegments;
+
+  function drawWheel() {
+    const radius = canvas.width / 2;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < numSegments; i++) {
+      const angle = i * arcSize;
+      ctx.beginPath();
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.moveTo(radius, radius);
+      ctx.arc(radius, radius, radius, angle, angle + arcSize);
+      ctx.lineTo(radius, radius);
+      ctx.fill();
+
+      // Text setup
+      ctx.save();
+      ctx.translate(radius, radius);
+      ctx.rotate(angle + arcSize / 2);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillText(segments[i] + " 🪙", radius - 20, 5);
+      ctx.restore();
+    }
+  }
+
+  drawWheel();
+
+  function checkDonation() {
+    if (!hasDonated) {
+      document.getElementById('donationPopup').style.display = 'flex';
+    } else {
+      spinWheel();
+    }
+  }
+
+  function copyUPI() {
+    const upiID = document.getElementById('upiText').innerText;
+    navigator.clipboard.writeText(upiID).then(() => {
+      alert("UPI ID Copied: " + upiID);
+    }).catch(() => {
+      alert("Failed to copy UPI ID.");
+    });
+  }
+
+  function closePopupAndEnableSpin() {
+    hasDonated = true;
+    document.getElementById('donationPopup').style.display = 'none';
+    spinWheel();
+  }
+
+  function spinWheel() {
+    const spinBtn = document.getElementById('spinBtn');
+    spinBtn.disabled = true;
+    document.getElementById('result').innerText = "";
+
+    const selectedIndex = Math.floor(Math.random() * numSegments);
+    const degreesPerSegment = 360 / numSegments;
+    
+    // Calculate rotation to line up segment center with top pointer (270 degrees)
+    const targetSegmentAngle = selectedIndex * degreesPerSegment + (degreesPerSegment / 2);
+    const landingAngle = 270 - targetSegmentAngle;
+    const extraRounds = 360 * 5; // 5 full rotations
+    
+    currentRotation += extraRounds + (landingAngle - (currentRotation % 360));
+    
+    canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+    setTimeout(() => {
+      const reward = segments[selectedIndex];
+      currentCoins += reward;
+      document.getElementById('coinCount').innerText = currentCoins;
+      document.getElementById('result').innerText = `Aapne jeeta: ${reward} Coins! 🎉`;
+      spinBtn.disabled = false;
+    }, 4000);
+  }
+</script>
+
+</body>
+</html>
