@@ -73,17 +73,6 @@
       -webkit-text-fill-color: transparent;
     }
 
-    .notice {
-      font-size: 13px;
-      color: #ef4444;
-      background: rgba(239, 68, 68, 0.1);
-      border: 1px solid rgba(239, 68, 68, 0.2);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-weight: 600;
-      margin-top: 8px;
-    }
-
     .wheel-wrapper {
       position: relative;
       width: 280px;
@@ -210,44 +199,6 @@
       color: var(--text-muted);
     }
 
-    .min-amount-badge {
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 99px;
-      font-size: 12px;
-      margin: 12px 0;
-      display: inline-block;
-      border: 1px solid rgba(239, 68, 68, 0.3);
-    }
-
-    .qr-container {
-      margin: 12px 0;
-      display: flex;
-      justify-content: center;
-    }
-
-    .qr-container img {
-      width: 160px;
-      height: 160px;
-      border-radius: 12px;
-      padding: 8px;
-      background: #ffffff;
-    }
-
-    .upi-box {
-      background: rgba(15, 23, 42, 0.6);
-      padding: 12px;
-      border-radius: 10px;
-      font-weight: 600;
-      margin: 10px 0;
-      font-size: 13px;
-      word-break: break-all;
-      color: #38bdf8;
-      border: 1px dashed rgba(255, 255, 255, 0.2);
-    }
-
     .input-box {
       width: 100%;
       padding: 12px 14px;
@@ -279,16 +230,6 @@
       background: var(--primary-hover);
     }
 
-    .copy-btn {
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-      margin-bottom: 8px;
-    }
-
-    .copy-btn:hover {
-      background: rgba(255, 255, 255, 0.2);
-    }
-
     .action-btn.close {
       background: transparent;
       border: 1px solid var(--border-color);
@@ -305,10 +246,9 @@
 
 <div class="container">
   <div class="header-badge">
-    🪙 <span id="coinCount">0</span> Coins
+    🪙 <span id="coinCount">1500</span> Coins
   </div>
   <h1>Spin & Win Rewards</h1>
-  <div class="notice">⚠️ Minimum ₹500 Donation Required To Play</div>
   
   <div class="wheel-wrapper">
     <div id="pointer"></div>
@@ -316,31 +256,10 @@
   </div>
 
   <div class="btn-group">
-    <button class="spin-btn" id="spinBtn" onclick="checkDonation()">SPIN NOW</button>
+    <button class="spin-btn" id="spinBtn" onclick="spinWheel()">SPIN NOW</button>
     <button class="withdraw-btn" id="withdrawBtn" onclick="openWithdrawModal()">Withdraw Coins</button>
   </div>
-  <p id="result"></p>
-</div>
-
-<!-- Mandatory Donation Modal -->
-<div class="popup" id="donationPopup">
-  <div class="popup-content">
-    <h2>Mandatory Donation</h2>
-    <div class="min-amount-badge">Minimum Amount: ₹500</div>
-    <p style="color: #ffffff; font-weight: 600;">AKSHAT KAST</p>
-    <p>Game khelne ke liye kam se kam ₹500 pay karein</p>
-    
-    <div class="qr-container">
-      <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=8829017058-1@naviaxis%26pn=AKSHAT%20KAST%26am=500" alt="UPI QR Code" />
-    </div>
-
-    <div class="upi-box" id="upiText">8829017058-1@naviaxis</div>
-    <button class="action-btn copy-btn" onclick="copyUPI()">Copy UPI ID</button>
-
-    <input type="text" id="utrInput" class="input-box" placeholder="Enter 12-digit UTR / Ref No." />
-
-    <button class="action-btn" onclick="verifyAndEnableSpin()">Verify Payment & Play</button>
-  </div>
+  <p id="result">1500 Coins Received! 🎉</p>
 </div>
 
 <!-- Withdraw Modal -->
@@ -362,8 +281,8 @@
 <script>
   const segments = [10, 20, 50, 100, -100, 200, 500];
   const colors = ['#ef4444', '#ec4899', '#a855f7', '#6366f1', '#334155', '#14b8a6', '#f59e0b'];
-  let currentCoins = 0;
-  let hasDonated = false;
+  // Set initial coins to 1500
+  let currentCoins = 1500;
   let currentRotation = 0;
 
   const canvas = document.getElementById('wheelCanvas');
@@ -397,40 +316,10 @@
 
   drawWheel();
 
-  function checkDonation() {
-    if (!hasDonated) {
-      document.getElementById('donationPopup').style.display = 'flex';
-    } else {
-      spinWheel();
-    }
-  }
-
-  function copyUPI() {
-    const upiID = document.getElementById('upiText').innerText;
-    navigator.clipboard.writeText(upiID).then(() => {
-      alert("UPI ID Copied: " + upiID);
-    }).catch(() => {
-      alert("Failed to copy UPI ID.");
-    });
-  }
-
-  function verifyAndEnableSpin() {
-    const utr = document.getElementById('utrInput').value.trim();
-    if (utr.length < 6) {
-      alert("Kripya sahi 12-digit UPI UTR / Transaction Reference Number enter karein minimum ₹500 payment ka!");
-      return;
-    }
-    
-    hasDonated = true;
-    document.getElementById('donationPopup').style.display = 'none';
-    alert("Payment submitted! Processing game...");
-    spinWheel();
-  }
-
   function spinWheel() {
     const spinBtn = document.getElementById('spinBtn');
     spinBtn.disabled = true;
-    document.getElementById('result').innerText = "";
+    document.getElementById('result').innerText = "Spinning...";
 
     const selectedIndex = Math.floor(Math.random() * numSegments);
     const degreesPerSegment = 360 / numSegments;
