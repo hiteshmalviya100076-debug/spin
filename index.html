@@ -279,11 +279,14 @@
 </div>
 
 <script>
-  const segments = [10, 20, 50, 100, -100, 200, 500];
-  const colors = ['#ef4444', '#ec4899', '#a855f7', '#6366f1', '#334155', '#14b8a6', '#f59e0b'];
-  // Set initial coins to 1500
+  // Added -200 to the segments array
+  const segments = [10, 20, 50, 100, -100, 200, 500, -200];
+  // Added an 8th color (dark red) for the new -200 segment
+  const colors = ['#ef4444', '#ec4899', '#a855f7', '#6366f1', '#334155', '#14b8a6', '#f59e0b', '#991b1b'];
+  
   let currentCoins = 1500;
   let currentRotation = 0;
+  let spinCount = 0; // Tracks how many times the user has spun the wheel
 
   const canvas = document.getElementById('wheelCanvas');
   const ctx = canvas.getContext('2d');
@@ -321,7 +324,25 @@
     spinBtn.disabled = true;
     document.getElementById('result').innerText = "Spinning...";
 
-    const selectedIndex = Math.floor(Math.random() * numSegments);
+    spinCount++; // Increase the spin counter
+    let selectedIndex;
+
+    // RIGGING LOGIC: On every 2nd spin (2, 4, 6, 8...), force a negative coin
+    if (spinCount % 2 === 0) {
+      const negativeIndices = [];
+      // Find all indices that have a negative value
+      for (let i = 0; i < segments.length; i++) {
+        if (segments[i] < 0) {
+          negativeIndices.push(i);
+        }
+      }
+      // Pick a random negative segment (either -100 or -200)
+      selectedIndex = negativeIndices[Math.floor(Math.random() * negativeIndices.length)];
+    } else {
+      // On normal spins, pick any segment completely randomly
+      selectedIndex = Math.floor(Math.random() * numSegments);
+    }
+
     const degreesPerSegment = 360 / numSegments;
     
     const targetSegmentAngle = selectedIndex * degreesPerSegment + (degreesPerSegment / 2);
